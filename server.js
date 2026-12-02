@@ -16,6 +16,11 @@ const app = express();
 
 
 app.use(express.json());
+app.get("/", (req, res) => {
+  res.status(200).json({
+    message: "Customer Management System API is running"
+  });
+});
 
 
 app.use("/api/auth", authRoutes);
