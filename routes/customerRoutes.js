@@ -16,7 +16,8 @@ router.post("/", async (req, res) => {
         name,
         email,
         phone,
-        address
+        address,
+        createdBy: req.user.id
         });
 
         await customer.save();
@@ -36,7 +37,9 @@ router.post("/", async (req, res) => {
 
 router.get("/", async (req, res) => {
     try {
-        const customers = await Customer.find();
+        const customers = await Customer.find({
+            createdBy: req.user.id
+        });
 
         res.status(200).json(customers);
 
@@ -50,7 +53,10 @@ router.get("/", async (req, res) => {
 // 3. Get customer by ID
 router.get("/:id", async (req, res) => {
     try {
-        const customer = await Customer.findById(req.params.id);
+        const customer = await Customer.findOne({
+            _id: req.params.id,
+            createdBy: req.user.id
+        });
 
         if (!customer) {
             return res.status(404).json({
@@ -70,8 +76,11 @@ router.get("/:id", async (req, res) => {
 
 router.put("/:id", async (req, res) => {
     try {
-        const customer = await Customer.findByIdAndUpdate(
-            req.params.id,
+        const customer = await Customer.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                createdBy: req.user.id
+            },
             req.body,
             { new: true, runValidators: true }
         );
@@ -97,9 +106,10 @@ router.put("/:id", async (req, res) => {
 
 router.delete("/:id", async (req, res) => {
     try {
-        const customer = await Customer.findByIdAndDelete(
-            req.params.id
-        );
+        const customer = await Customer.findOneAndDelete({
+            _id: req.params.id,
+            createdBy: req.user.id
+        });
 
         if (!customer) {
             return res.status(404).json({

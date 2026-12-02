@@ -6,7 +6,7 @@ const User = require("../models/user");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 
-// USER REGISTRATION
+
 router.post("/register", async (req, res) => {
     try {
         const { name, email, password } = req.body;
